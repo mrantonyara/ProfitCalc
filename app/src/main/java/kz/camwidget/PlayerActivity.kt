@@ -14,14 +14,10 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.media3.common.C
-import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
-import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.rtsp.RtspMediaSource
 
 /** Окошко с живым видео на месте виджета. Тап по видео: крупнее/мельче, мимо: закрыть. */
 class PlayerActivity : Activity() {
@@ -143,21 +139,9 @@ class PlayerActivity : Activity() {
     private fun startPlayer() {
         failed = false
         showStatus("Подключаюсь…")
-        val source = RtspMediaSource.Factory()
-            .setForceUseRtpTcp(true)
-            .setTimeoutMs(10_000)
-            .createMediaSource(MediaItem.fromUri(Store.url(this)))
-        val buffers = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(1_000, 5_000, 250, 500)
-            .build()
-        player = ExoPlayer.Builder(this).setLoadControl(buffers).build().apply {
-            trackSelectionParameters = trackSelectionParameters.buildUpon()
-                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !Store.sound(this@PlayerActivity))
-                .build()
+        player = Cam.player(this, Store.sound(this)).apply {
             addListener(listener)
             setVideoTextureView(video)
-            setMediaSource(source)
-            playWhenReady = true
             prepare()
         }
     }

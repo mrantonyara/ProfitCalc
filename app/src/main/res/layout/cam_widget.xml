@@ -34,4 +34,13 @@
         android:paddingVertical="2dp"
         android:textColor="#FFFFFFFF"
         android:textSize="12sp" />
+
+    <ImageView
+        android:id="@+id/refresh"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:contentDescription="@string/refresh"
+        android:padding="6dp"
+        android:src="@drawable/ic_refresh" />
 </FrameLayout>

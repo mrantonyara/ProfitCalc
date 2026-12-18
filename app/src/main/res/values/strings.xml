@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">RTSPW</string>
     <string name="widget_hint">Нажмите, чтобы открыть камеру</string>
+    <string name="refresh">Обновить кадр</string>
 </resources>

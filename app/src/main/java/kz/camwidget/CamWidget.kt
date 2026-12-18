@@ -19,13 +19,37 @@ class CamWidget : AppWidgetProvider() {
         manager.updateAppWidget(ids, views(context))
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_REFRESH) {
+            super.onReceive(context, intent)
+            return
+        }
+        if (busy || Store.url(context).isEmpty()) return
+        busy = true
+        val app = context.applicationContext
+        val pending = goAsync()
+        show(app, "Обновляю…")
+        FrameGrabber(app) { bmp ->
+            if (bmp != null) Store.saveFrame(app, bmp)
+            show(app, if (bmp == null) "Нет связи" else null)
+            busy = false
+            pending.finish()
+        }.start()
+    }
+
     companion object {
-        fun refreshAll(context: Context) {
+        private const val ACTION_REFRESH = "kz.camwidget.REFRESH"
+        private var busy = false
+
+        fun refreshAll(context: Context) = show(context, null)
+
+        private fun show(context: Context, note: String?) {
             AppWidgetManager.getInstance(context)
-                .updateAppWidget(ComponentName(context, CamWidget::class.java), views(context))
+                .updateAppWidget(ComponentName(context, CamWidget::class.java), views(context, note))
         }
 
-        private fun views(context: Context): RemoteViews {
+        /** note: временная надпись вместо времени кадра */
+        private fun views(context: Context, note: String? = null): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.cam_widget)
             val bmp = Store.frame(context)
             if (bmp != null) {
@@ -37,7 +61,10 @@ class CamWidget : AppWidgetProvider() {
                 )
             }
             v.setViewVisibility(R.id.hint, if (bmp == null) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.time, if (bmp == null) View.GONE else View.VISIBLE)
+            if (note != null) v.setTextViewText(R.id.time, note)
+            v.setViewVisibility(
+                R.id.time, if (bmp == null && note == null) View.GONE else View.VISIBLE
+            )
 
             val open = Intent(context, PlayerActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -47,6 +74,14 @@ class CamWidget : AppWidgetProvider() {
                 android.R.id.background,
                 PendingIntent.getActivity(
                     context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or mutable
+                )
+            )
+            v.setOnClickPendingIntent(
+                R.id.refresh,
+                PendingIntent.getBroadcast(
+                    context, 1,
+                    Intent(context, CamWidget::class.java).setAction(ACTION_REFRESH),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
             return v

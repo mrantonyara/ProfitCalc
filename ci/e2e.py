@@ -45,6 +45,11 @@ sh("shell", "input", "tap", str(w[0] + 150), str(w[1] - 60))
 for i in (1, 2): time.sleep(5); shot(f"07_popup_{i}")
 sh("shell", "input", "tap", str(w[0] + 150), str(w[1] - 60)); time.sleep(2); shot("08_expanded")
 sh("shell", "input", "tap", "540", "2200"); time.sleep(3); shot("09_home_after")
+# кнопка обновления: кадр берётся без открытия окна
+def md5(): return sh("shell", "run-as", "kz.camwidget", "md5sum", "files/frame.jpg").decode()
+before = md5(); r = need("Обновить кадр"); tap(r); time.sleep(0.6); shot("10_refreshing"); time.sleep(9); shot("11_refreshed")
+after = md5(); print("REFRESH", "OK" if before != after else "FAIL", before, after)
 # обрыв: сервер недоступен
 subprocess.run(["pkill", "mediamtx"]); time.sleep(1)
-sh("shell", "input", "tap", str(w[0] + 150), str(w[1] - 60)); time.sleep(14); shot("10_offline")
+sh("shell", "input", "tap", str(w[0] + 150), str(w[1] - 60)); time.sleep(14); shot("12_offline")
+sh("shell", "input", "keyevent", "4"); time.sleep(2); tap(r); time.sleep(16); shot("13_refresh_offline")
