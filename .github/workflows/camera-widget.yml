@@ -1,0 +1,25 @@
+name: Camera widget APK
+on:
+  push:
+    branches: [camera-widget]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          curl -fsSLo /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -qo /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.11.1/bin/gradle --no-daemon assembleDebug
+          mv app/build/outputs/apk/debug/app-debug.apk camera-widget.apk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "camera-widget-${{ github.run_number }}.${{ github.run_attempt }}" camera-widget.apk
+          --target "$GITHUB_SHA" --prerelease
+          --title "Camera widget ${{ github.run_number }}" --notes "Android RTSP widget"
