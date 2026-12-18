@@ -2,6 +2,7 @@ name: RTSPW APK
 on:
   push:
     branches: [camera-widget]
+    paths: ['app/**', '*.kts', 'gradle.properties']
 permissions:
   contents: write
 jobs:
