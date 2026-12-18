@@ -1,4 +1,4 @@
-name: Camera widget APK
+name: RTSPW APK
 on:
   push:
     branches: [camera-widget]
@@ -15,11 +15,11 @@ jobs:
           curl -fsSLo /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
           unzip -qo /tmp/gradle.zip -d /tmp
           /tmp/gradle-8.11.1/bin/gradle --no-daemon assembleDebug
-          mv app/build/outputs/apk/debug/app-debug.apk camera-widget.apk
+          mv app/build/outputs/apk/debug/app-debug.apk RTSPW.apk
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "camera-widget-${{ github.run_number }}.${{ github.run_attempt }}" camera-widget.apk
+          gh release create "rtspw-${{ github.run_number }}.${{ github.run_attempt }}" RTSPW.apk
           --target "$GITHUB_SHA" --prerelease
-          --title "Camera widget ${{ github.run_number }}" --notes "Android RTSP widget"
+          --title "RTSPW ${{ github.run_number }}" --notes "Android RTSP widget"

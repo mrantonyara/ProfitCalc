@@ -71,7 +71,7 @@ class SetupActivity : Activity() {
         val manager = AppWidgetManager.getInstance(this)
         val asked = manager.isRequestPinAppWidgetSupported &&
             manager.requestPinAppWidget(ComponentName(this, CamWidget::class.java), null, null)
-        if (!asked) toast("Добавьте вручную: долгое нажатие на рабочем столе, «Виджеты», «Камера»")
+        if (!asked) toast("Добавьте вручную: долгое нажатие на рабочем столе, «Виджеты», «RTSPW»")
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
